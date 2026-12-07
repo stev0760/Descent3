@@ -171,7 +171,8 @@ void DoorwayDeactivateAll();
 
 // Opens a door and, if it has the auto flag set, closes it
 // Does not check to see if the door is openable -- the caller must do that.
-void DoorwayActivate(int door_obj_handle);
+// Returns false if it did nothing (no such door, blasted, or already opening, open or waiting).
+bool DoorwayActivate(int door_obj_handle);
 
 // Stops the doorway if it's moving
 void DoorwayStop(int door_obj_handle);

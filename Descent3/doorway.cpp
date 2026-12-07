@@ -249,7 +249,8 @@ void DoorwayPlaySound(object *objp) {
 
 // Opens a door and, if it has the auto flag set, closes it
 // Does not check to see if the door is openable -- the caller must do that.
-void DoorwayActivate(int door_obj_handle) {
+// Returns false if it did nothing (no such door, blasted, or already opening, open or waiting).
+bool DoorwayActivate(int door_obj_handle) {
   object *objp;
   doorway *dp;
   door *door;
@@ -257,24 +258,24 @@ void DoorwayActivate(int door_obj_handle) {
   objp = ObjGet(door_obj_handle);
 
   if (!objp)
-    return;
+    return false;
 
   ASSERT(objp->type == OBJ_DOOR);
 
   dp = GetDoorwayFromObject(door_obj_handle);
   if (!dp)
-    return;
+    return false;
 
   // If already blasted, bail
   if (dp->flags & DF_BLASTED)
-    return;
+    return false;
 
   // Get pointer to door
   door = &Doors[dp->doornum];
 
   // If already open or opening or waiting, do nothing
   if ((dp->state == DOORWAY_OPENING) || (dp->state == DOORWAY_WAITING) || (dp->state == DOORWAY_OPENING_AUTO))
-    return;
+    return false;
 
   // Store new desired position
   dp->dest_pos = 1.0;
@@ -291,6 +292,7 @@ void DoorwayActivate(int door_obj_handle) {
   // Send notification event
   tOSIRISEventInfo ei;
   Osiris_CallEvent(objp, EVT_DOOR_ACTIVATE, &ei);
+  return true;
 }
 
 // Sets the current position of the door.  0.0 = totally closed, 1.0 = totally open

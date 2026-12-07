@@ -9,6 +9,13 @@ a larger change that may be backed out whole, until it passes its validation gat
 Versions before 0.10.0 were development builds; their changes are in the git history. Levels named here are listed
 with their mission files in [TEST_LEVELS.md](TEST_LEVELS.md).
 
+## [0.10.22] - 2026-12-07
+
+- **A ship parked in a doorway no longer floods players with door packets.** The door script asks the server to
+  open a door every time something touches it. While a ship rested against a door that was already open, the server
+  sent the same door packet to every player each frame, and a player could be dropped with "Reliable buffer
+  overrun". The server now sends a door's activation only when it changes the door.
+
 ## [0.10.21] - 2026-12-07
 
 - **Bots ease off with the Vauss and the Mass Driver against players.** Both weapons push the ship they hit, and

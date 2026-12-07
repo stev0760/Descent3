@@ -2138,7 +2138,10 @@ void msafe_CallFunction(uint8_t type, msafe_struct *mstruct) {
     break;
   case MSAFE_DOOR_ACTIVATE:
     ASSERT(Objects[mstruct->objhandle & HANDLE_OBJNUM_MASK].type == OBJ_DOOR);
-    DoorwayActivate(mstruct->objhandle);
+    // The stock door script activates the door on every collision, so a ship resting against an open door sent a
+    // reliable packet to every client each frame, which can overrun a client's reliable buffer. Send only a change.
+    if (!DoorwayActivate(mstruct->objhandle))
+      send_it = 0;
     break;
   case MSAFE_DOOR_STOP:
     DoorwayStop(mstruct->objhandle);
