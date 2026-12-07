@@ -124,6 +124,16 @@ Five levels, each setting seven values. Hotshot is the baseline and the default.
 - **Dodge:** the engine's dodge percentage for the bot's AI.
 - **Turn rate:** multiplies the bot's turn-rate limit, which is higher the closer the target is. Bots turn through the
   engine's AI turn rate, not the player ship's rotational physics.
+- **Knockback misses:** Vauss rounds and Mass Driver slugs push the ship they hit. Against a human player, a bot
+  fires a run of aimed shots with these two weapons, then lets the next ones go wide, so a player caught in the open
+  gets a moment to recover. The counts below are shots, drawn afresh for each run. Bots shooting bots are unaffected.
+
+| Level | Vauss: aimed, then wide | Mass Driver: aimed, then wide |
+|---|---|---|
+| Trainee, Rookie | 3-5, then 2-3 | 1-2, then 1 |
+| Hotshot | 4-6, then 2-3 | 2-3, then 1 |
+| Ace | 6-9, then 1-2 | 3-4, then 1 |
+| Insane | no misses on purpose | no misses on purpose |
 
 Entropy and Monsterball reuse these columns for their own decisions, scaled from the Hotshot row. See
 [ENTROPY_MODE.md](ENTROPY_MODE.md) and [MONSTERBALL_MODE.md](MONSTERBALL_MODE.md).

@@ -9,6 +9,15 @@ a larger change that may be backed out whole, until it passes its validation gat
 Versions before 0.10.0 were development builds; their changes are in the git history. Levels named here are listed
 with their mission files in [TEST_LEVELS.md](TEST_LEVELS.md).
 
+## [0.10.21] - 2026-12-07
+
+- **Bots ease off with the Vauss and the Mass Driver against players.** Both weapons push the ship they hit, and
+  bots landed them back to back, so a player caught in the open could be pushed around until the shields ran out.
+  Against a human player a bot now fires a run of aimed shots with these two weapons, then lets the next ones go
+  wide: at Hotshot about one Vauss round in three and one Mass Driver slug in three or four, at Ace about one
+  round in six and one slug in four or five, at Insane none. Bots shooting bots are unchanged. The counts are in
+  [BOT_MANAGEMENT.md](BOT_MANAGEMENT.md).
+
 ## [0.10.20] - 2026-12-07
 
 - **A bot's name works in an order as the scoreboard shows it.** `!hunt Vexed[BOT]` and `!follow Wraith[BOT]` now

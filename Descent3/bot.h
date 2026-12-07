@@ -676,6 +676,11 @@ struct bot_info {
   float fire_delay_timer;   // counts down after target acquired; fires when <= 0
   int fire_delay_target;    // handle of target the delay was started for
   float aim_wander_phase;   // smooth sinusoidal aim offset phase (like juke_phase)
+  // Deliberate misses with the knockback weapons (BotNoteKnockbackShot): aimed shots left before the next wide
+  // run, wide shots left in the current run, and the side a run goes wide on when the target is not moving.
+  int miss_aimed_left;
+  int miss_wide_left;
+  float miss_side_angle;
 
   // Squad orders — persist through death; cleared at a level change
   BotSquadRole squad_role; // current squad order

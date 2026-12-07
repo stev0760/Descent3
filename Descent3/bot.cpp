@@ -368,6 +368,108 @@ static bool BotParseDifficulty(const char *str, BotDifficulty *out); // false (o
 const BotDifficultyParams *BotGetDiffParams(int bot_index) { return &kDiffParams[Bots[bot_index].difficulty]; }
 const BotDifficultyParams *BotDiffParamsFor(BotDifficulty d) { return &kDiffParams[d]; }
 
+// Deliberate misses with the knockback weapons. A Vauss round or a Mass Driver slug pushes the ship it hits, and
+// with an exact lead a bot lands them back to back: a player caught in the open is pushed around until the shields
+// are gone. Against a human, a bot fires a run of aimed shots and then lets the next shot or two go wide, so the
+// pressure stays but the player gets a moment to recover or reach cover. Insane never misses on purpose, and bots
+// shooting bots are unchanged. Counts are shots, drawn afresh for each run: aimed {min, max}, wide {min, max}.
+struct BotMissCadence {
+  int aimed_min, aimed_max, wide_min, wide_max;
+};
+static const BotMissCadence kVaussMiss[BOT_DIFF_COUNT] = {
+    {3, 5, 2, 3}, // TRAINEE
+    {3, 5, 2, 3}, // ROOKIE
+    {4, 6, 2, 3}, // HOTSHOT: about one round in three goes wide (a Pyro's 0.1 s Vauss: 0.2-0.3 s of relief)
+    {6, 9, 1, 2}, // ACE: about one in six
+    {0, 0, 0, 0}, // INSANE: never
+};
+static const BotMissCadence kMassDriverMiss[BOT_DIFF_COUNT] = {
+    {1, 2, 1, 1}, // TRAINEE
+    {1, 2, 1, 1}, // ROOKIE
+    {2, 3, 1, 1}, // HOTSHOT: about one slug in three and a half
+    {3, 4, 1, 1}, // ACE
+    {0, 0, 0, 0}, // INSANE: never
+};
+// How far off the target a wide shot is aimed, in multiples of the target's size: clear of the hull, close enough
+// to be seen going past.
+#define BOT_MISS_OFFSET_SIZES 2.5f
+
+static int BotRandRange(int lo, int hi) { return (hi > lo) ? lo + rand() % (hi - lo + 1) : lo; }
+
+// The cadence for this bot's weapon against this target, or null when it shoots straight.
+static const BotMissCadence *BotMissCadenceFor(int bot_index, int wb_index, const object *target) {
+  if (!target || target->type != OBJ_PLAYER || BotFindBySlot(target->id) >= 0)
+    return nullptr; // only a human target
+  const BotMissCadence *table = (wb_index == VAUSS_INDEX)        ? kVaussMiss
+                                : (wb_index == MASSDRIVER_INDEX) ? kMassDriverMiss
+                                                                 : nullptr;
+  if (!table)
+    return nullptr;
+  const BotMissCadence *c = &table[Bots[bot_index].difficulty];
+  return (c->aimed_max > 0) ? c : nullptr;
+}
+
+// After each primary shot: count it against the current run, and start the next run when this one is spent.
+static void BotNoteKnockbackShot(int bot_index, int wb_index, const object *target) {
+  const BotMissCadence *c = BotMissCadenceFor(bot_index, wb_index, target);
+  if (!c)
+    return;
+  bot_info &b = Bots[bot_index];
+  if (b.miss_wide_left > 0) {
+    if (--b.miss_wide_left == 0)
+      b.miss_aimed_left = BotRandRange(c->aimed_min, c->aimed_max);
+    return;
+  }
+  if (b.miss_aimed_left <= 0)
+    b.miss_aimed_left = BotRandRange(c->aimed_min, c->aimed_max); // first knockback shot
+  if (--b.miss_aimed_left == 0) {
+    b.miss_wide_left = BotRandRange(c->wide_min, c->wide_max);
+    b.miss_side_angle = (float)rand() / (float)RAND_MAX * 6.28318f;
+    // One line per bot per 10 s, so a flight log shows the runs. `Gametime < last` re-arms after a level change.
+    static float Miss_log_t[MAX_BOTS];
+    float &last = Miss_log_t[bot_index];
+    if (Gametime < last || Gametime - last > 10.0f) {
+      last = Gametime;
+      LOG_DEBUG.printf("BOT MISS: '%s' %s wide run of %d at '%s'", b.callsign,
+                       wb_index == VAUSS_INDEX ? "Vauss" : "Mass Driver", b.miss_wide_left,
+                       Players[target->id].callsign);
+    }
+  }
+}
+
+// The primaries as the loaded game data defines them, for every ship in the table, once per level: the numbers
+// behind aim and miss tuning. A hit's push comes from the round's mass and speed (collide.cpp bump_two_objects);
+// impact force is the blast of an exploding round.
+static void BotLogPrimaryWeapons() {
+  for (int s = 0; s < MAX_SHIPS; s++) {
+    if (!Ships[s].used)
+      continue;
+    LOG_INFO.printf("BOT WEAPONS: ship '%s' size %.2f", Ships[s].name, Ships[s].size);
+    for (int wb = 0; wb < MAX_PRIMARY_WEAPONS; wb++) {
+      const otype_wb_info *w = &Ships[s].static_wb[wb];
+      int wid = -1;
+      for (int gp = 0; gp < MAX_WB_GUNPOINTS && w->num_masks > 0; gp++) {
+        if (w->gp_fire_masks[0] & (0x01 << gp)) {
+          wid = w->gp_weapon_index[gp];
+          break;
+        }
+      }
+      if (wid < 0 || wid >= MAX_WEAPONS || !Weapons[wid].used)
+        continue;
+      char waits[96] = "";
+      for (int m = 0; m < w->num_masks && m < MAX_WB_FIRING_MASKS; m++) {
+        size_t used = strlen(waits);
+        snprintf(waits + used, sizeof(waits) - used, "%s%.3f", m ? "/" : "", w->gp_fire_wait[m]);
+      }
+      const weapon &wp = Weapons[wid];
+      LOG_INFO.printf("BOT WEAPONS: %s wb%d '%s': fire wait %s s, speed %.0f, player damage %.2f, mass %.3f, "
+                      "impact force %.1f size %.1f, energy %.2f, ammo %.0f, life %.2f s",
+                      Ships[s].name, wb, wp.name, waits, vm_GetMagnitude(&wp.phys_info.velocity), wp.player_damage,
+                      wp.phys_info.mass, wp.impact_force, wp.impact_size, w->energy_usage, w->ammo_usage, wp.life_time);
+    }
+  }
+}
+
 // Forward declarations for functions not exposed in headers
 static void BotDoUISpawn();
 static void BotTrollSoftStrike(int handle, const object *bot_obj, const char *botname); // $nav strike
@@ -6314,6 +6416,25 @@ static void BotUpdateAimDirection(int bot_index) {
               obj->orient.uvec * (cosf(phase * 1.3f) * offset_scale);
   }
 
+  // A wide run (BotNoteKnockbackShot): aim clear of the ship. Against a ship moving across the line of fire the
+  // shot trails it, as a late tracker's would; otherwise it goes to the side drawn for the run.
+  if (Bots[bot_index].miss_wide_left > 0 &&
+      BotMissCadenceFor(bot_index, Players[slot].weapon[PW_PRIMARY].index, target)) {
+    vector los = aim_pos - obj->pos;
+    vm_NormalizeVector(&los);
+    vector vel = target->mtype.phys_info.velocity;
+    vector lateral = vel - los * vm_DotProduct(&vel, &los);
+    vector side;
+    if (vm_GetMagnitude(&lateral) > 5.0f) {
+      side = lateral * -1.0f;
+      vm_NormalizeVector(&side);
+    } else {
+      float a = Bots[bot_index].miss_side_angle;
+      side = obj->orient.rvec * cosf(a) + obj->orient.uvec * sinf(a);
+    }
+    aim_pos = aim_pos + side * (target->size * BOT_MISS_OFFSET_SIZES);
+  }
+
   // Steer AI orient system toward the lead position
   obj->ai_info->last_see_target_pos = aim_pos;
 
@@ -8209,6 +8330,7 @@ static void BotDoFiring(int bot_index) {
 
   if (WBIsBatteryReady(obj, wb, wb_index)) {
     WBFireBattery(obj, wb, 0, wb_index);
+    BotNoteKnockbackShot(bot_index, wb_index, target);
 
     // Analyzer event (throttled per bot): shots-at-ball is the ball-fire activity metric.
     if (ball_target && Gametime - Bots[bot_index].mball_shot_log_t > 2.0f) {
@@ -8435,6 +8557,7 @@ void BotReinitAll() {
   // Contention: the counters still hold the finished level's data here — dump before anything
   // resets them, so every level's histogram lands in the log without anyone typing a command.
   BotNavContendDumpAll("level-end");
+  BotLogPrimaryWeapons();
   BotChatLevelReset(); // before the loop below clears the orders: their issuers are told in the new level
   BotFormationLevelReset();
 
@@ -8830,6 +8953,9 @@ int BotAdd(const char *name, int ship_index, BotDifficulty difficulty, int desir
   Bots[bot_index].fire_delay_timer = 0.0f;
   Bots[bot_index].fire_delay_target = OBJECT_HANDLE_NONE;
   Bots[bot_index].aim_wander_phase = (float)(bot_index * 1.7f); // stagger per bot
+  Bots[bot_index].miss_aimed_left = 0;                          // drawn at the first knockback shot
+  Bots[bot_index].miss_wide_left = 0;
+  Bots[bot_index].miss_side_angle = 0.0f;
   Bots[bot_index].death_time = 0.0f;
   Bots[bot_index].awaiting_respawn = false;
   Bots[bot_index].last_target_update = 0.0f;
