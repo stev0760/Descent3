@@ -11,8 +11,8 @@ and need no special client.
 - **Descent 3 from GOG or Steam.** Your copy supplies the game data: the `.hog` files and the `missions` folder. The
   data is not redistributable and is not in the Matcen package.
 - **The Matcen package** for your system from the
-  [Releases page](https://github.com/stev0760/Descent3/releases): Windows x64, Linux x64 or macOS universal. The
-  macOS build is untested: the project has no Mac to test it on.
+  [Releases page](https://github.com/stev0760/Descent3/releases): Windows x64 or Linux x64. There is no macOS
+  package; on macOS, build it from source with [BUILD.md](../BUILD.md).
 
 Players who join need a client built from the open-source engine: Matcen's own (the same package), an upstream build
 or PiccuEngine. The original retail 1.4 program cannot join.
@@ -28,8 +28,7 @@ or PiccuEngine. The original retail 1.4 program cannot join.
    cannot load its connection.
 
 Platform notes: on Windows, a missing `VCRUNTIME140.dll` means the Microsoft Visual C++ Redistributable (x64) is not
-installed. The Linux build needs glibc 2.35 or newer. On macOS the app is not signed: run
-`xattr -dr com.apple.quarantine .` once in the Descent 3 folder.
+installed. The Linux build needs glibc 2.35 or newer.
 
 ## Run a dedicated server with bots
 

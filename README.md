@@ -6,7 +6,7 @@ Matcen is a build of the open-source Descent 3 engine with bots built in. They j
 
 **Play now:** a public server with bots runs around the clock. Its address is on [matcen.dev](https://matcen.dev): the game's join screen takes a numeric address, not a name.
 
-**Run your own:** packages for Windows, Linux and macOS are on the [Releases page](https://github.com/stev0760/Descent3/releases); the macOS one is untested. [QUICKSTART.md](matcen-docs/QUICKSTART.md) gets a server with bots running in a few minutes.
+**Run your own:** packages for Windows and Linux are on the [Releases page](https://github.com/stev0760/Descent3/releases); on macOS, build it from source ([BUILD.md](BUILD.md)). [QUICKSTART.md](matcen-docs/QUICKSTART.md) gets a server with bots running in a few minutes.
 
 ## Features
 

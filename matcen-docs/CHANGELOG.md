@@ -17,6 +17,8 @@ with their mission files in [TEST_LEVELS.md](TEST_LEVELS.md).
   wide: at Hotshot about one Vauss round in three and one Mass Driver slug in three or four, at Ace about one
   round in six and one slug in four or five, at Insane none. Bots shooting bots are unchanged. The counts are in
   [BOT_MANAGEMENT.md](BOT_MANAGEMENT.md).
+- **No macOS package.** From this release on, releases carry Windows and Linux packages only. Matcen can still be
+  built on macOS from source: [BUILD.md](../BUILD.md) has the steps.
 
 ## [0.10.20] - 2026-12-07
 

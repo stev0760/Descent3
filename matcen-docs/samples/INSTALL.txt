@@ -24,7 +24,6 @@ Run a dedicated server with bots
 5. Start it from the Descent 3 folder:
      Linux:    ./Descent3 -dedicated ./dedicated.cfg
      Windows:  Descent3.exe -dedicated ./dedicated.cfg -winconsole
-     macOS:    ./Descent3.app/Contents/MacOS/Descent3 -dedicated ./dedicated.cfg
    The server needs no display or sound device, so it runs on a headless
    machine or VPS.
 6. Type $bothelp at the server console, or over the remote console (telnet to
@@ -39,9 +38,6 @@ Windows: if VCRUNTIME140.dll or MSVCP140.dll is missing, install the
   Microsoft Visual C++ Redistributable for Visual Studio 2015-2022 (x64).
   -winconsole opens the console window; add -logfile to keep Descent3.log.
 Linux: built on Ubuntu 22.04; needs glibc 2.35 or newer.
-macOS: untested; the project has no Mac to test it on. The
-  app is not signed: run  xattr -dr com.apple.quarantine .  once in the
-  Descent 3 folder after extracting.
 
 A log for a bug report
 ----------------------

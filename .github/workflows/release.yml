@@ -7,7 +7,8 @@ name: Release
 # The packages are the RelWithDebInfo build of `cmake --install` (executable, d3-<os>.hog, netgames/*.d3m, online/*.d3c
 # and the upstream docs) plus samples/dedicated.cfg, samples/bots.cfg and INSTALL.txt from matcen-docs/samples/.
 # They hold no game data; INSTALL.txt says to extract them over a retail Descent 3 install. The Windows and Linux debug
-# symbols go in a separate -symbols archive so the player package stays small.
+# symbols go in a separate -symbols archive so the player package stays small. There is no macOS package; build.yml
+# still builds macOS for pushes to main and for pull requests, and BUILD.md covers building it locally.
 
 on:
   push:
@@ -66,11 +67,6 @@ jobs:
             cc: gcc
             cxx: g++
             name: Linux-x64
-          - runner: macos-15  # Apple Silicon, but we make a universal binary
-            preset: mac
-            cc: cc
-            cxx: c++
-            name: macOS-universal
 
     runs-on: ${{ matrix.os.runner }}
 
@@ -84,14 +80,6 @@ jobs:
           submodules: recursive
 
       # Toolchain and dependencies: the same steps as build.yml.
-      - name: Install macOS Rosetta 2
-        if: ${{ matrix.os.preset == 'mac' }}
-        run: /usr/sbin/softwareupdate --install-rosetta --agree-to-license
-
-      - name: Install macOS dependencies
-        if: ${{ matrix.os.preset == 'mac' }}
-        run: brew bundle install
-
       - name: Install Linux dependencies
         if: ${{ matrix.os.preset == 'linux' }}
         run: |
@@ -118,15 +106,8 @@ jobs:
         with:
           vcpkgJsonGlob: vcpkg.json
 
-      - name: Customize vcpkg to create macOS universal binary
-        if: ${{ matrix.os.preset == 'mac' }}
-        working-directory: ${{ env.VCPKG_ROOT }}/triplets
-        run: |
-          cp ./arm64-osx.cmake ./community/universal-osx.cmake
-          sed -i '' 's/^set(VCPKG_OSX_ARCHITECTURES.*$/set(VCPKG_OSX_ARCHITECTURES "arm64;x86_64")/' ./community/universal-osx.cmake
-
       # Configure, build, test and install as build.yml does, with two differences: the build type is RelWithDebInfo,
-      # and the editor is off (it is not installed). The macOS build is not code-signed.
+      # and the editor is off (it is not installed).
       - name: Configure CMake
         env:
           CC: ${{ matrix.os.cc }}
@@ -181,9 +162,6 @@ jobs:
             linux)
               tar -C "$PACKAGE" -cJf "$PACKAGE.tar.xz" .
               tar -C "$PACKAGE-symbols" -cJf "$PACKAGE-symbols.tar.xz" .
-              ;;
-            mac)
-              (cd "$PACKAGE" && zip -r -y -q "../$PACKAGE.zip" .)
               ;;
           esac
           ls -l
@@ -251,7 +229,7 @@ jobs:
             (GOG or Steam, 1.4 or later) and read INSTALL.txt; the game data is not included.
 
             - Windows and Linux: built and tested.
-            - macOS (universal): untested; the project has no Mac to test it on.
+            - macOS: no package; it can be built from source (BUILD.md).
             - `-symbols` archives: debug symbols for crash reports. `SHA256SUMS.txt`: checksums.
 
             Quickstart: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.ref_name }}/matcen-docs/QUICKSTART.md
