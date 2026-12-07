@@ -321,6 +321,29 @@ TEST(D3, BotChatHelp) {
   EXPECT_EQ(BotChatHelpLines(BCM_TEAM, "x", lines, 1), 1);
 }
 
+TEST(D3, BotChatNameMatches) {
+  // A prefix of the name, any case.
+  EXPECT_TRUE(BotChatNameMatches("Shadow[BOT]", "shad"));
+  EXPECT_TRUE(BotChatNameMatches("Shadow[BOT]", "Shadow"));
+  EXPECT_TRUE(BotChatNameMatches("Shadow[BOT]", "SHADOW"));
+  // The name as the scoreboard shows it, suffix and all, in any case.
+  EXPECT_TRUE(BotChatNameMatches("Vexed[BOT]", "Vexed[BOT]"));
+  EXPECT_TRUE(BotChatNameMatches("Vexed[BOT]", "vexed[BOT]"));
+  EXPECT_TRUE(BotChatNameMatches("Tank[BOT]", "tank[bot]"));
+  // Human callsigns, spaces included.
+  EXPECT_TRUE(BotChatNameMatches("Gold-5 Leader", "gold-5"));
+  EXPECT_TRUE(BotChatNameMatches("Pilot42", "Pilot42"));
+  // Not a match: another name, a longer name, the suffix alone, an empty word, a suffix on a human.
+  EXPECT_FALSE(BotChatNameMatches("Shadow[BOT]", "shade"));
+  EXPECT_FALSE(BotChatNameMatches("Tank[BOT]", "Tanker"));
+  EXPECT_FALSE(BotChatNameMatches("Tank[BOT]", "Tank[BOT]x"));
+  EXPECT_FALSE(BotChatNameMatches("Tank[BOT]", "[BOT]"));
+  EXPECT_FALSE(BotChatNameMatches("Tank[BOT]", ""));
+  EXPECT_FALSE(BotChatNameMatches("Pilot42", "Pilot42[BOT]x"));
+  EXPECT_FALSE(BotChatNameMatches(nullptr, "Tank"));
+  EXPECT_FALSE(BotChatNameMatches("Tank[BOT]", nullptr));
+}
+
 TEST(D3, BotChatTipAndTaunts) {
   EXPECT_EQ(BotChatTipLine(BCM_FREE_FOR_ALL), nullptr);
   for (BotChatMode m : {BCM_TEAM, BCM_CTF, BCM_ENTROPY, BCM_MONSTERBALL, BCM_COOP}) {

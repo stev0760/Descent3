@@ -210,21 +210,13 @@ static int BotBaseNameLen(const char *callsign) {
   return len;
 }
 
-// Prefix match on a bot's name without its suffix, case-insensitive: "shad" names Shadow[BOT], as the
-// engine's own direct-message routing (hudmessage.cpp GetMessageDestination) would.
-static bool BotBaseNameMatch(int bot_index, const char *candidate) {
-  const char *cs = Bots[bot_index].callsign;
-  int cand_len = (int)strlen(candidate);
-  if (cand_len == 0 || cand_len > BotBaseNameLen(cs))
-    return false;
-  return strnicmp(cs, candidate, cand_len) == 0;
-}
-
+// The lowest bot slot whose name starts with `name` (BotChatNameMatches: case and the suffix aside), as
+// the engine's own direct-message routing (hudmessage.cpp GetMessageDestination) matches a prefix.
 static int BotFindBotByName(const char *name) {
   if (!name[0])
     return -1;
   for (int i = 0; i < MAX_BOTS; i++) {
-    if (Bots[i].active && BotBaseNameMatch(i, name))
+    if (Bots[i].active && BotChatNameMatches(Bots[i].callsign, name))
       return i;
   }
   return -1;
@@ -258,10 +250,9 @@ static int BotGetSenderNearestEnemy(int from_pnum) {
   return best_slot;
 }
 
-// A player on another team by callsign prefix, bot suffix aside (`!hunt <name>`).
+// A player on another team by callsign prefix, case and the bot suffix aside (`!hunt <name>`).
 static int BotFindPlayerByName(int from_pnum, const char *name) {
-  int name_len = (int)strlen(name);
-  if (name_len == 0)
+  if (!name[0])
     return -1;
   for (int i = 0; i < MAX_NET_PLAYERS; i++) {
     if (i == from_pnum)
@@ -271,8 +262,7 @@ static int BotFindPlayerByName(int from_pnum, const char *name) {
     int sender_team = Players[from_pnum].team;
     if (sender_team >= 0 && Players[i].team == sender_team)
       continue;
-    const char *cs = Players[i].callsign;
-    if (name_len <= BotBaseNameLen(cs) && strnicmp(cs, name, name_len) == 0)
+    if (BotChatNameMatches(Players[i].callsign, name))
       return i;
   }
   return -1;

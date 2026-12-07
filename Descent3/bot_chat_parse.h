@@ -93,6 +93,11 @@ const char *BotChatVerbName(BotChatVerb verb);
 // so a callsign such as "!Bob" is never read as an order.
 const char *BotChatSkipSpeaker(const char *message, const char *callsign);
 
+// A name typed in an order names a player whose callsign starts with it, case aside, with the bot suffix
+// ignored on both sides: "shad", "Shadow" and "shadow[bot]" all name Shadow[BOT]. Players copy a bot's
+// name from the scoreboard, suffix and all.
+bool BotChatNameMatches(const char *callsign, const char *typed);
+
 // Finds the first '!' at the start of the line or after a space, ':' or '>', followed by a letter, and
 // reads the order there. False when the line holds no order. An order that is not in the language
 // comes back as BCV_UNKNOWN with the word that was typed.

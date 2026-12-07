@@ -59,7 +59,7 @@ This section says which bots an order reaches.
 | Form | Who receives it |
 |---|---|
 | `!verb` | Every bot on the sender's team. In co-op, every bot. |
-| `!verb <name>` | The first bot, on either team, whose name without the `[BOT]` suffix starts with `<name>` (case does not matter). A word that names no bot is ignored and the order goes to the team, so `!follow me` works unless a bot's name starts with "me". |
+| `!verb <name>` | The first bot, on either team, whose name without the `[BOT]` suffix starts with `<name>` (case does not matter; a `[BOT]` typed after the name is ignored, so `!follow Wraith[BOT]` works). A word that names no bot is ignored and the order goes to the team, so `!follow me` works unless a bot's name starts with "me". |
 | `!verb all` | Every bot, the other team's included. The other team's bots answer with a refusal (section 3). |
 | `<name>: !verb` | A direct message. The chat box sends it to the player whose callsign matches `<name>`: an exact callsign first (case does not matter), otherwise a callsign that starts with `<name>`. Only that bot receives it, and it answers by direct message. `reaper:` reaches `Reaper[BOT]`. |
 
@@ -112,7 +112,7 @@ objective) says why and leaves the bot's current order in place (`BotVoidOrderRe
 | `!cover` | | Escorts the sender like `!follow`, but fights any target it can see, or one within 300 u. | `Covering you!`; later the same reports |
 | `!formup` | `!form up` | Escorts the sender as a member of the sender's formation, flying its own place in it (section 9). It fights as `!follow` does. A bot already in this formation keeps its place. | `Forming up!`; later `In formation.` or `Can't reach you!` |
 | `!freelance` | `!stop`, `!dismiss` | Cancels the bot's order. The bot plays on its own again. In co-op it also leaves the default wing (section 5) until it gets another order. | `Going freelance.` |
-| `!hunt <name>` | | Takes the attack role against the player whose callsign starts with `<name>` (players on the sender's team are skipped; bots count as players) and drops any post or escort. The hunt ends with its target (section 5). With no name: the attack role and `Hunting!`. A name that matches no enemy answers `No enemy called <name>.` and a target already down answers `<name> is already down.`; neither changes the bot's current order. | `Hunting <name>!` |
+| `!hunt <name>` | | Takes the attack role against the player whose callsign starts with `<name>` (case does not matter; players on the sender's team are skipped; bots count as players, and a `[BOT]` typed after a bot's name is ignored) and drops any post or escort. The hunt ends with its target (section 5). With no name: the attack role and `Hunting!`. A name that matches no enemy answers `No enemy called <name>.` and a target already down answers `<name> is already down.`; neither changes the bot's current order. | `Hunting <name>!` |
 | `!attackflag` | `!attack flag`, `!getflag`, `!flag` | The same as `!attack`, with its own reply. | `On the flag!` in CTF, else `Attacking!` |
 | `!defendflag` | `!defend flag`, `!guardflag` | The defend role with no post, in every mode. In CTF that is the same as `!defend`. | `Guarding the flag!` in CTF, else `Defending!` |
 | `!attacklab` | `!attack lab` | The same as `!attack`, with its own reply in Entropy. The attack role adds aggression, not a destination; how bots invade rooms is in [ENTROPY_MODE.md](ENTROPY_MODE.md#taking-over-a-room). | `Attacking their labs!` in Entropy, else `Attacking!` |

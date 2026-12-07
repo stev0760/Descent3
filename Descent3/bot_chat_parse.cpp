@@ -177,6 +177,31 @@ const char *BotChatSkipSpeaker(const char *message, const char *callsign) {
   return (*p == ':') ? p + 1 : message;
 }
 
+// bot.h's BOT_NAME_SUFFIX; this file builds into the unit tests without the engine headers.
+static const char Bot_name_suffix[] = "[BOT]";
+
+// A name's length without a trailing bot suffix, in any case.
+static size_t BotChatBaseNameLen(const char *name) {
+  size_t len = strlen(name);
+  const size_t suffix_len = sizeof(Bot_name_suffix) - 1;
+  if (len > suffix_len && BotChatSameWord(name + len - suffix_len, Bot_name_suffix))
+    len -= suffix_len;
+  return len;
+}
+
+bool BotChatNameMatches(const char *callsign, const char *typed) {
+  if (!callsign || !typed)
+    return false;
+  size_t typed_len = BotChatBaseNameLen(typed);
+  if (typed_len == 0 || typed_len > BotChatBaseNameLen(callsign))
+    return false;
+  for (size_t i = 0; i < typed_len; i++) {
+    if (tolower((unsigned char)callsign[i]) != tolower((unsigned char)typed[i]))
+      return false;
+  }
+  return true;
+}
+
 bool BotChatParse(const char *message, BotChatCommand *cmd) {
   memset(cmd, 0, sizeof(*cmd));
   if (!message)

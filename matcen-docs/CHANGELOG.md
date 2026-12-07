@@ -9,6 +9,12 @@ a larger change that may be backed out whole, until it passes its validation gat
 Versions before 0.10.0 were development builds; their changes are in the git history. Levels named here are listed
 with their mission files in [TEST_LEVELS.md](TEST_LEVELS.md).
 
+## [0.10.20] - 2026-12-07
+
+- **A bot's name works in an order as the scoreboard shows it.** `!hunt Vexed[BOT]` and `!follow Wraith[BOT]` now
+  find the bot. Before, a name typed with its `[BOT]` suffix matched no one, so `!hunt` answered "No enemy called
+  ..." and other orders went to the whole team.
+
 ## [0.10.19] - 2026-11-21
 
 - **Hosting a team game from the Windows client no longer crashes.** Starting a CTF or other team game as the host
