@@ -122,7 +122,7 @@ static void DUMMYrend_DrawScaledBitmap(int x1, int y1, int x2, int y2, int bm, f
   rend_DrawScaledBitmap(x1, y1, x2, y2, bm, u0, v0, u1, v1, color, alphas);
 }
 
-// fp[370]: the host's F6 Bots menu (DMFC) runs a "$..." line through the bot console, as if typed on the chat line.
+// fp[449]: the host's F6 Bots menu (DMFC) runs a "$..." line through the bot console, as if typed on the chat line.
 // Only the game server runs bots, so a client's call does nothing. The menu calls from inside the DLL's own keypress
 // event, and a bot joining or leaving calls back into the DLL through the same DLLInfo: the event's copy is restored.
 static bool RunBotConsoleCommandForDLL(const char *line) {
@@ -148,7 +148,7 @@ void GetGameAPI(game_api *api) {
   api->GameVClips = (int *)GameVClips;
 
   // Fill in function pointers here.  The order here must match the order on the
-  // DLL side (dmfcbase.cpp)
+  // DLL side (netgames/dmfc/dmfcbase.cpp)
 
   api->fp[0] = (int *)AddHUDMessage;
   api->fp[1] = (int *)MultiSendClientExecuteDLL;
@@ -230,8 +230,8 @@ void GetGameAPI(game_api *api) {
   api->fp[77] = (int *)MultiDisconnectPlayer;
   api->fp[78] = (int *)nw_GetNumbersFromHostAddress;
   api->fp[79] = (int *)nw_GetThisIP;
-  api->fp[80] = (int *)CreateStringTable;
-  api->fp[81] = (int *)DestroyStringTable;
+  api->fp[80] = (int *)nullptr; // CreateStringTable;
+  api->fp[81] = (int *)nullptr; // DestroyStringTable;
   api->fp[82] = (int *)RenderHUDTextFlags;
   api->fp[83] = (int *)PlayerSpewInventory;
   api->fp[84] = (int *)PlayerSetHUDNameFOV;
@@ -520,7 +520,10 @@ void GetGameAPI(game_api *api) {
   api->fp[367] = (int *)dInven_GetTypeIDCount;
   api->fp[368] = (int *)dInven_FindPos;
   api->fp[369] = (int *)dInven_GetInventoryItemList;
-  api->fp[370] = (int *)RunBotConsoleCommandForDLL;
+  api->fp[370] = (int *)LoadMessages;
+  api->fp[371] = (int *)FreeMessages;
+  api->fp[372] = (int *)GetMessageBank;
+  api->fp[449] = (int *)RunBotConsoleCommandForDLL; // Matcen: the table's last slot, clear of upstream's
 
   // Variable pointers
   api->vp[0] = (int *)&Player_num;
@@ -555,8 +558,6 @@ void GetGameAPI(game_api *api) {
 
   api->osiris_functions = &Multi_d3m_osiris_funcs;
   Osiris_CreateModuleInitStruct(&Multi_d3m_osiris_funcs);
-  Multi_d3m_osiris_funcs.string_table = nullptr;
-  Multi_d3m_osiris_funcs.string_count = 0;
   Multi_d3m_osiris_funcs.module_identifier = 0xEDF7;
   Multi_d3m_osiris_funcs.module_is_static = false;
   Multi_d3m_osiris_funcs.game_checksum = Osiris_game_checksum;
