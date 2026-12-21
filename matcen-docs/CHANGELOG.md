@@ -9,6 +9,16 @@ a larger change that may be backed out whole, until it passes its validation gat
 Versions before 0.10.0 were development builds; their changes are in the git history. Levels named here are listed
 with their mission files in [TEST_LEVELS.md](TEST_LEVELS.md).
 
+## [0.10.23] - 2026-12-20
+
+- **Up to date with the upstream engine.** Matcen now includes upstream DescentDevelopers/Descent3 as of 2026-12-19:
+  movies play at the sound volume setting, the mouse keeps the pitch direction you fly with while you steer a guided
+  missile in mouselook, a level counts toward pilot progress only when you exit it properly, and the game's text
+  comes from upstream's new message system.
+- **Hyper-Anarchy starts on Linux again.** After upstream renamed the mode's message file, Linux builds left it out of
+  the game data and the mode would not start. The fault is in upstream's file lists; the write-up is
+  [UPSTREAM_PATCHES.md](UPSTREAM_PATCHES.md) #15.
+
 ## [0.10.22] - 2026-12-07
 
 - **A ship parked in a doorway no longer floods players with door packets.** The door script asks the server to

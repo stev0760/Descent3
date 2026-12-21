@@ -3,7 +3,7 @@ AIGamei.str
 D3.str
 DMFC.str
 DMFCi.str
-Hyper.str
+hyper.str
 LEVEL4i.STR
 LEVELS1i.STR
 LEVELS2i.STR

@@ -6,7 +6,7 @@ is, what the change does and which files it touches. Each fix applies without th
 
 ## Index
 
-Fixes 1 to 13 are in Matcen 0.10.18; fix 14 is in 0.10.19.
+Fixes 1 to 13 are in Matcen 0.10.18; fix 14 is in 0.10.19; fix 15 is in 0.10.23.
 
 | # | Defect | Files | Upstream status |
 | :--- | :--- | :--- | :--- |
@@ -24,6 +24,7 @@ Fixes 1 to 13 are in Matcen 0.10.18; fix 14 is in 0.10.19.
 | 12 | A second server on one host hangs on its first frame | `Descent3/gamespy.cpp` | not submitted |
 | 13 | The remote console can stop the server, or lose its port | `Descent3/sdlmain.cpp`, `Descent3/dedicated_server.cpp` | not submitted |
 | 14 | Hosting a team game from the client crashes in the Team Setup dialog (Windows) | `Descent3/multi_dll_mgr.cpp`, `Descent3/multi_dll_mgr.h` | not submitted |
+| 15 | Hyper-Anarchy does not start on Linux: its message file is missing from `d3-linux.hog` | `scripts/data/fullhog/d3-*-fullhog.txt` | not submitted |
 
 ---
 
@@ -517,6 +518,25 @@ Windows. The Itanium ABI used by GCC and Clang also places a virtual base away f
 platforms read the same wrong pointer, but no crash has been observed there.
 
 **Files.** `Descent3/multi_dll_mgr.cpp` and `Descent3/multi_dll_mgr.h`: `CheckBoxSetCheck`, `CheckBoxIsChecked`.
+
+---
+
+## 15. Hyper-Anarchy does not start on Linux
+
+**Symptom.** A Linux build cannot start a Hyper-Anarchy game: the log says `DLLGameInit returned false, couldn't init
+DLL`, and a debug build stops on an assertion in `LoadGameDLL`.
+
+**How to reproduce.** On Linux, build upstream at or after 2026-12-17 and start a dedicated server with
+`Scriptname=hyper-anarchy.d3m`.
+
+**Cause.** Upstream renamed the mode's message file from `Hyper.str` to `hyper.str` (2026-12-17), but the three HOG
+lists in `scripts/data/fullhog/` still name `Hyper.str`. HogMaker opens each name as listed, so on a case-sensitive
+file system `d3-linux.hog` is built without the file, and `dmfcLoadMessages("hyper", "hyper.str")` in
+`netgames/hyperanarchy/hyperanarchy.cpp` fails. Windows and macOS file systems ignore case, which hides it there.
+
+**Fix.** The lists name `hyper.str`, the file's actual name.
+
+**Files.** `scripts/data/fullhog/d3-linux-fullhog.txt`, `d3-osx-fullhog.txt`, `d3-win-fullhog.txt`.
 
 ---
 
